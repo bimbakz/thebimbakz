@@ -304,45 +304,76 @@ function setupHeaderAutoHide() {
   if (!header) return;
 
   const mobileQuery = window.matchMedia("(max-width: 640px)");
-  const fadeDistance = 90;
-  let ticking = false;
+  const fadeDistance = 140;
+  const smoothing = 0.18;
+
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let headerHeight = header.offsetHeight || 54;
+  let rafId = 0;
 
   const resetHeader = () => {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    targetProgress = 0;
+    currentProgress = 0;
     header.style.transform = "";
     header.style.opacity = "";
     header.style.pointerEvents = "";
   };
 
-  const update = () => {
-    ticking = false;
+  const applyFrame = () => {
+    const delta = targetProgress - currentProgress;
+    if (Math.abs(delta) < 0.0008) {
+      currentProgress = targetProgress;
+      rafId = 0;
+    } else {
+      currentProgress += delta * smoothing;
+      rafId = window.requestAnimationFrame(applyFrame);
+    }
+
+    const offsetPx = -(currentProgress * headerHeight);
+    const easedOpacity = Math.max(0, 1 - Math.pow(currentProgress, 1.35));
+
+    header.style.transform = `translate3d(0, ${offsetPx.toFixed(3)}px, 0)`;
+    header.style.opacity = easedOpacity.toFixed(4);
+    header.style.pointerEvents = currentProgress >= 0.96 ? "none" : "";
+  };
+
+  const syncTarget = () => {
     if (!mobileQuery.matches) {
       resetHeader();
       return;
     }
 
     const scrollY = Math.max(0, window.scrollY || 0);
-    const progress = Math.min(1, scrollY / fadeDistance);
-    const offsetY = -(progress * 100);
-    const opacity = 1 - progress;
+    targetProgress = Math.min(1, scrollY / fadeDistance);
 
-    header.style.transform = `translate3d(0, ${offsetY.toFixed(2)}%, 0)`;
-    header.style.opacity = opacity.toFixed(3);
-    header.style.pointerEvents = progress >= 0.95 ? "none" : "";
-  };
-
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(update);
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(applyFrame);
     }
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  const onResize = () => {
+    headerHeight = header.offsetHeight || 54;
+    syncTarget();
+  };
+
+  window.addEventListener("scroll", syncTarget, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
   if (typeof mobileQuery.addEventListener === "function") {
-    mobileQuery.addEventListener("change", onScroll);
+    mobileQuery.addEventListener("change", onResize);
   }
-  update();
+
+  // Первичная установка без рывка при загрузке не в начале страницы
+  if (mobileQuery.matches) {
+    const scrollY = Math.max(0, window.scrollY || 0);
+    targetProgress = Math.min(1, scrollY / fadeDistance);
+    currentProgress = targetProgress;
+    applyFrame();
+  }
 }
 
 function setCurrentYear() {
