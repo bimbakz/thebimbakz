@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1067 1600" width="1067" height="1600" role="img" aria-label="Место для вертикальной фотографии">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191B20"/>
+      <stop offset="100%" stop-color="#101114"/>
+    </linearGradient>
+  </defs>
+  <rect width="1067" height="1600" fill="url(#bg)"/>
+  <rect x="44" y="44" width="979" height="1512" fill="none" stroke="#303238" stroke-width="2" stroke-dasharray="10 10"/>
+  <g fill="none" stroke="#4D5059" stroke-width="2">
+    <rect x="477" y="718" width="112" height="80" rx="10"/>
+    <circle cx="533" cy="758" r="20"/>
+    <line x1="507" y1="718" x2="519" y2="704"/>
+    <line x1="559" y1="718" x2="547" y2="704"/>
+    <line x1="519" y1="704" x2="547" y2="704"/>
+  </g>
+  <text x="533" y="852" text-anchor="middle" fill="#F5F5F5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="500" letter-spacing="4">ДОБАВЬТЕ ФОТО</text>
+  <text x="533" y="892" text-anchor="middle" fill="#A0A0A0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" letter-spacing="1.5">assets/portfolio/ · вертикальный кадр (2:3)</text>
+</svg>

@@ -1,0 +1,20 @@
+# Секреты и локальные переменные окружения
+.env
+.env.*
+!.env.example
+
+# Зависимости и сборки
+node_modules/
+dist/
+.wrangler/
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+*.log
+
+# Временные файлы редакторов
+.vscode/
+.idea/
+*.swp
+*.swo
