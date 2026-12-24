@@ -299,6 +299,42 @@ function setupReveal() {
   nodes.forEach((el) => observer.observe(el));
 }
 
+function setupHeaderAutoHide() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+
+  let lastY = window.scrollY || 0;
+  let ticking = false;
+  const threshold = 6;
+
+  const update = () => {
+    const currentY = Math.max(0, window.scrollY || 0);
+    const delta = currentY - lastY;
+
+    if (currentY <= 36) {
+      header.classList.remove("is-hidden");
+    } else if (delta > threshold) {
+      header.classList.add("is-hidden");
+    } else if (delta < -threshold) {
+      header.classList.remove("is-hidden");
+    }
+
+    lastY = currentY;
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    },
+    { passive: true }
+  );
+}
+
 function setCurrentYear() {
   const yearEl = document.getElementById("current-year");
   if (yearEl) {
@@ -318,5 +354,6 @@ document.addEventListener("DOMContentLoaded", () => {
     buildSocialItems(),
     ""
   );
+  setupHeaderAutoHide();
   setupReveal();
 });
