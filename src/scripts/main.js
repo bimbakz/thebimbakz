@@ -149,7 +149,6 @@ function buildDirectContacts() {
       items.push({
         key: "telegram",
         name: "Telegram",
-        desc: "Прямая связь и сотрудничество",
         href,
         external: true,
       });
@@ -163,7 +162,6 @@ function buildDirectContacts() {
       items.push({
         key: "whatsapp",
         name: "WhatsApp",
-        desc: "Открыть чат напрямую",
         href,
         external: true,
       });
@@ -176,7 +174,6 @@ function buildDirectContacts() {
       items.push({
         key: "email",
         name: "Email",
-        desc: "Для деловых предложений",
         href,
         external: false,
       });
@@ -196,7 +193,6 @@ function buildSocialItems() {
       items.push({
         key: "instagram",
         name: "Instagram",
-        desc: "Основной профиль и серии",
         href,
         external: true,
       });
@@ -209,7 +205,6 @@ function buildSocialItems() {
       items.push({
         key: "tiktok",
         name: "TikTok",
-        desc: "Cinematic-ролики и видеоконтент",
         href,
         external: true,
       });
@@ -261,12 +256,7 @@ function renderCardGrid(containerId, items, emptyMessage) {
     name.className = "contact-name";
     name.textContent = item.name;
 
-    const desc = document.createElement("span");
-    desc.className = "contact-desc";
-    desc.textContent = item.desc;
-
     meta.appendChild(name);
-    meta.appendChild(desc);
 
     const arrow = document.createElement("span");
     arrow.className = "contact-arrow";
