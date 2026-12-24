@@ -13,7 +13,6 @@
 export const SITE_CONFIG = Object.freeze({
   brand: "the.bimbakz",
   role: "Автофотограф / видеограф",
-  tagline: "Автомобильная фотография, cinematic-видео и визуальные истории",
   location: "Казахстан",
 
   /**
@@ -21,74 +20,31 @@ export const SITE_CONFIG = Object.freeze({
    * Оставьте поле пустым (""), чтобы автоматически скрыть карточку.
    *
    * Разрешённые форматы:
-   * - INSTAGRAM_URL: полная ссылка вида "https://instagram.com/..."
-   * - TELEGRAM_URL:  полная ссылка вида "https://t.me/..."
-   * - TIKTOK_URL:    полная ссылка вида "https://www.tiktok.com/@..."
-   * - WHATSAPP_NUMBER: только цифры в международном формате БЕЗ плюса, пробелов и скобок
-   *   (например, "77001234567"). ВНИМАНИЕ: номер в ссылке https://wa.me/...
-   *   будет публично виден любому посетителю и может быть извлечён из исходного кода.
-   * - EMAIL_URL:     адрес вида "mailto:example@domain.com" (или просто "example@domain.com")
+   * - TELEGRAM_URL:    полная ссылка вида "https://t.me/..."
+   * - WHATSAPP_URL:    прямая ссылка на чат/QR (https://wa.me/...) ИЛИ
+   *                    только цифры номера в международном формате без плюса, пробелов и скобок
+   *                    (например, "77001234567"). ВНИМАНИЕ: ссылка или номер будут публично видны.
+   * - EMAIL_URL:       адрес вида "mailto:example@domain.com" (или просто "example@domain.com")
+   * - INSTAGRAM_URL:   полная ссылка вида "https://www.instagram.com/..."
+   * - TIKTOK_URL:      полная ссылка вида "https://www.tiktok.com/@..."
    */
   contacts: Object.freeze({
-    INSTAGRAM_URL: "https://www.instagram.com/the.bimbakz?lqvp=MWZ5YjI4Z2R6dHg4dg%3D%3D",
     TELEGRAM_URL: "https://t.me/thebimbakz",
-    TIKTOK_URL: "https://www.tiktok.com/@the.bimbakz",
-    WHATSAPP_NUMBER: "https://wa.me/qr/UTVZOTBJW4OPG1?s=p",
+    WHATSAPP_URL: "https://wa.me/qr/UTVZOTBJW4OPG1?s=p",
     EMAIL_URL: "",
+    INSTAGRAM_URL: "https://www.instagram.com/the.bimbakz?lqvp=MWZ5YjI4Z2R6dHg4dg%3D%3D",
+    TIKTOK_URL: "https://www.tiktok.com/@the.bimbakz",
   }),
 
   /**
    * Настройки отображения карточек.
-   * Установите enabled: false, чтобы временно скрыть карточку даже при заполненной ссылке.
+   * Установите false, чтобы временно скрыть карточку даже при заполненной ссылке.
    */
   contactVisibility: Object.freeze({
-    instagram: true,
     telegram: true,
-    tiktok: true,
     whatsapp: true,
     email: true,
+    instagram: true,
+    tiktok: true,
   }),
-
-  /**
-   * Портфолио («Мои работы»).
-   * Чтобы добавить свою фотографию:
-   * 1. Удалите EXIF/GPS-метаданные из снимка.
-   * 2. Сохраните файл в папку assets/portfolio/ (рекомендуется WebP, AVIF или JPG).
-   * 3. Добавьте объект ниже:
-   *    - src: путь к файлу от корня сайта
-   *    - alt: краткое описание на русском (для доступности и SEO)
-   *    - title: короткое название кадра (необязательно)
-   *    - orientation: "landscape" (горизонтальное) | "portrait" (вертикальное)
-   *    - isPlaceholder: false
-   */
-  portfolio: Object.freeze([
-    {
-      src: "assets/portfolio/placeholder-01.svg",
-      alt: "Место для горизонтальной автомобильной фотографии",
-      title: "Кадр 01",
-      orientation: "landscape",
-      isPlaceholder: true,
-    },
-    {
-      src: "assets/portfolio/placeholder-02.svg",
-      alt: "Место для вертикальной автомобильной фотографии",
-      title: "Кадр 02",
-      orientation: "portrait",
-      isPlaceholder: true,
-    },
-    {
-      src: "assets/portfolio/placeholder-03.svg",
-      alt: "Место для горизонтальной автомобильной фотографии",
-      title: "Кадр 03",
-      orientation: "landscape",
-      isPlaceholder: true,
-    },
-    {
-      src: "assets/portfolio/placeholder-04.svg",
-      alt: "Место для вертикальной автомобильной фотографии",
-      title: "Кадр 04",
-      orientation: "portrait",
-      isPlaceholder: true,
-    },
-  ]),
 });

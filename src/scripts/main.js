@@ -36,6 +36,8 @@ const PLATFORM_ICONS = Object.freeze({
   },
 });
 
+const WHATSAPP_HOSTS = new Set(["wa.me", "api.whatsapp.com", "chat.whatsapp.com"]);
+
 function appendSvgEl(parent, tag, attrs) {
   const el = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -96,14 +98,28 @@ function sanitizeHttpsUrl(rawValue) {
 }
 
 /**
- * Формирует безопасную ссылку WhatsApp из международного номера (только цифры).
+ * Принимает либо прямую HTTPS-ссылку WhatsApp (wa.me, api.whatsapp.com, chat.whatsapp.com),
+ * либо международный номер телефона (только цифры).
  */
-function buildWhatsAppUrl(rawNumber) {
-  if (typeof rawNumber !== "string") return null;
-  const trimmed = rawNumber.trim();
+function sanitizeWhatsAppUrl(rawValue) {
+  if (typeof rawValue !== "string") return null;
+  const trimmed = rawValue.trim();
   if (!trimmed) return null;
-  if (!/^[1-9]\d{7,14}$/.test(trimmed)) return null;
-  return `https://wa.me/${trimmed}`;
+
+  if (/^[1-9]\d{7,14}$/.test(trimmed)) {
+    return `https://wa.me/${trimmed}`;
+  }
+
+  const httpsUrl = sanitizeHttpsUrl(trimmed);
+  if (!httpsUrl) return null;
+
+  try {
+    const parsed = new URL(httpsUrl);
+    if (!WHATSAPP_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -123,35 +139,9 @@ function sanitizeEmailUrl(rawValue) {
   return `mailto:${email}`;
 }
 
-/**
- * Разрешает только локальные относительные пути к изображениям портфолио.
- */
-function sanitizeLocalAssetPath(rawPath) {
-  if (typeof rawPath !== "string") return null;
-  const trimmed = rawPath.trim();
-  if (!trimmed) return null;
-  if (/^(?:[a-z]+:|\/\/)/i.test(trimmed)) return null;
-  if (trimmed.includes("..")) return null;
-  if (!/^assets\/[a-zA-Z0-9._\-/]+$/.test(trimmed)) return null;
-  return trimmed;
-}
-
-function buildContactItems() {
+function buildDirectContacts() {
   const { contacts, contactVisibility } = SITE_CONFIG;
   const items = [];
-
-  if (contactVisibility.instagram) {
-    const href = sanitizeHttpsUrl(contacts.INSTAGRAM_URL);
-    if (href) {
-      items.push({
-        key: "instagram",
-        name: "Instagram",
-        desc: "Основной профиль и серии",
-        href,
-        external: true,
-      });
-    }
-  }
 
   if (contactVisibility.telegram) {
     const href = sanitizeHttpsUrl(contacts.TELEGRAM_URL);
@@ -166,26 +156,14 @@ function buildContactItems() {
     }
   }
 
-  if (contactVisibility.tiktok) {
-    const href = sanitizeHttpsUrl(contacts.TIKTOK_URL);
-    if (href) {
-      items.push({
-        key: "tiktok",
-        name: "TikTok",
-        desc: "Cinematic-ролики и видеоконтент",
-        href,
-        external: true,
-      });
-    }
-  }
-
   if (contactVisibility.whatsapp) {
-    const href = buildWhatsAppUrl(contacts.WHATSAPP_NUMBER);
+    const rawWa = contacts.WHATSAPP_URL || contacts.WHATSAPP_NUMBER || "";
+    const href = sanitizeWhatsAppUrl(rawWa);
     if (href) {
       items.push({
         key: "whatsapp",
         name: "WhatsApp",
-        desc: "Дополнительный способ связи",
+        desc: "Открыть чат напрямую",
         href,
         external: true,
       });
@@ -208,19 +186,55 @@ function buildContactItems() {
   return items;
 }
 
-function renderContacts() {
-  const container = document.getElementById("contacts-grid");
+function buildSocialItems() {
+  const { contacts, contactVisibility } = SITE_CONFIG;
+  const items = [];
+
+  if (contactVisibility.instagram) {
+    const href = sanitizeHttpsUrl(contacts.INSTAGRAM_URL);
+    if (href) {
+      items.push({
+        key: "instagram",
+        name: "Instagram",
+        desc: "Основной профиль и серии",
+        href,
+        external: true,
+      });
+    }
+  }
+
+  if (contactVisibility.tiktok) {
+    const href = sanitizeHttpsUrl(contacts.TIKTOK_URL);
+    if (href) {
+      items.push({
+        key: "tiktok",
+        name: "TikTok",
+        desc: "Cinematic-ролики и видеоконтент",
+        href,
+        external: true,
+      });
+    }
+  }
+
+  return items;
+}
+
+function renderCardGrid(containerId, items, emptyMessage) {
+  const container = document.getElementById(containerId);
   if (!container) return;
 
-  const items = buildContactItems();
   container.textContent = "";
 
   if (items.length === 0) {
+    const section = container.closest("section");
+    if (section && !emptyMessage) {
+      section.hidden = true;
+      return;
+    }
     const empty = document.createElement("div");
     empty.className = "contacts-empty";
     const text = document.createElement("p");
-    text.textContent =
-      "Контакты появятся здесь после заполнения ссылок в файле конфигурации src/config.js.";
+    text.textContent = emptyMessage;
     empty.appendChild(text);
     container.appendChild(empty);
     return;
@@ -267,135 +281,6 @@ function renderContacts() {
   container.appendChild(fragment);
 }
 
-function renderPortfolio() {
-  const container = document.getElementById("portfolio-grid");
-  if (!container) return [];
-
-  const validItems = SITE_CONFIG.portfolio
-    .map((entry) => {
-      const src = sanitizeLocalAssetPath(entry.src);
-      if (!src) return null;
-      return {
-        src,
-        alt: typeof entry.alt === "string" && entry.alt.trim() ? entry.alt.trim() : "Автомобильная фотография the.bimbakz",
-        title: typeof entry.title === "string" ? entry.title.trim() : "",
-        orientation: entry.orientation === "portrait" ? "portrait" : "landscape",
-      };
-    })
-    .filter(Boolean);
-
-  container.textContent = "";
-  const fragment = document.createDocumentFragment();
-
-  validItems.forEach((item, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `portfolio-item portfolio-item--${item.orientation}`;
-    button.setAttribute("data-index", String(index));
-    button.setAttribute(
-      "aria-label",
-      item.title ? `Открыть фото: ${item.title}` : `Открыть фото ${index + 1}`
-    );
-
-    const img = document.createElement("img");
-    img.className = "portfolio-image";
-    img.src = item.src;
-    img.alt = item.alt;
-    img.loading = "lazy";
-    img.decoding = "async";
-
-    const caption = document.createElement("span");
-    caption.className = "portfolio-caption";
-
-    const title = document.createElement("span");
-    title.className = "portfolio-title";
-    title.textContent = item.title || `Кадр ${String(index + 1).padStart(2, "0")}`;
-
-    const expand = document.createElement("span");
-    expand.className = "portfolio-expand";
-    expand.textContent = "Открыть";
-
-    caption.appendChild(title);
-    caption.appendChild(expand);
-
-    button.appendChild(img);
-    button.appendChild(caption);
-    fragment.appendChild(button);
-  });
-
-  container.appendChild(fragment);
-  return validItems;
-}
-
-function setupLightbox(items) {
-  const modal = document.getElementById("lightbox");
-  const image = document.getElementById("lightbox-image");
-  const caption = document.getElementById("lightbox-caption");
-  const counter = document.getElementById("lightbox-counter");
-  const prevBtn = document.getElementById("lightbox-prev");
-  const nextBtn = document.getElementById("lightbox-next");
-  const grid = document.getElementById("portfolio-grid");
-
-  if (!modal || !image || !caption || !counter || !prevBtn || !nextBtn || !grid) return;
-  if (items.length === 0) return;
-
-  let currentIndex = 0;
-  let lastTrigger = null;
-
-  const updateSlide = (index) => {
-    const total = items.length;
-    currentIndex = (index + total) % total;
-    const current = items[currentIndex];
-    image.src = current.src;
-    image.alt = current.alt;
-    caption.textContent = current.title || `Кадр ${String(currentIndex + 1).padStart(2, "0")}`;
-    counter.textContent = `${currentIndex + 1} / ${total}`;
-    const single = total <= 1;
-    prevBtn.hidden = single;
-    nextBtn.hidden = single;
-  };
-
-  const open = (index, trigger) => {
-    lastTrigger = trigger || null;
-    updateSlide(index);
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("lightbox-open");
-    const closeBtn = modal.querySelector(".lightbox-close");
-    if (closeBtn instanceof HTMLElement) closeBtn.focus();
-  };
-
-  const close = () => {
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("lightbox-open");
-    if (lastTrigger instanceof HTMLElement) lastTrigger.focus();
-  };
-
-  grid.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target.closest("[data-index]") : null;
-    if (!target) return;
-    const idx = Number.parseInt(target.getAttribute("data-index") || "", 10);
-    if (Number.isInteger(idx) && idx >= 0 && idx < items.length) {
-      open(idx, target);
-    }
-  });
-
-  modal.querySelectorAll("[data-lightbox-close]").forEach((el) => {
-    el.addEventListener("click", close);
-  });
-
-  prevBtn.addEventListener("click", () => updateSlide(currentIndex - 1));
-  nextBtn.addEventListener("click", () => updateSlide(currentIndex + 1));
-
-  document.addEventListener("keydown", (event) => {
-    if (!modal.classList.contains("is-open")) return;
-    if (event.key === "Escape") close();
-    if (event.key === "ArrowLeft" && items.length > 1) updateSlide(currentIndex - 1);
-    if (event.key === "ArrowRight" && items.length > 1) updateSlide(currentIndex + 1);
-  });
-}
-
 function setupReveal() {
   const nodes = document.querySelectorAll(".reveal");
   if (nodes.length === 0) return;
@@ -433,8 +318,15 @@ function setCurrentYear() {
 
 document.addEventListener("DOMContentLoaded", () => {
   setCurrentYear();
-  renderContacts();
-  const portfolioItems = renderPortfolio();
-  setupLightbox(portfolioItems);
+  renderCardGrid(
+    "contacts-grid",
+    buildDirectContacts(),
+    "Контакты появятся после заполнения ссылок в src/config.js."
+  );
+  renderCardGrid(
+    "social-grid",
+    buildSocialItems(),
+    ""
+  );
   setupReveal();
 });
