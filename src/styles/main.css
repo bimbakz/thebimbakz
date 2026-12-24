@@ -246,19 +246,19 @@ a {
 }
 
 .section-label {
-  margin: 0 0 6px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  margin: 0 0 5px;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(197, 200, 208, 0.58);
 }
 
 .section-title {
   margin: 0;
-  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: clamp(1.125rem, 2.2vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   line-height: 1.2;
   color: var(--text-primary);
@@ -323,6 +323,14 @@ a {
 
 .contact-card:active {
   transform: scale(0.985);
+  border-color: var(--border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 6px 20px rgba(0, 0, 0, 0.34);
+}
+
+.contact-card:active::after {
+  opacity: 1;
 }
 
 .contact-icon {
@@ -364,9 +372,10 @@ a {
     color 0.28s var(--ease-out);
 }
 
-.contact-card:hover .contact-arrow {
+.contact-card:hover .contact-arrow,
+.contact-card:active .contact-arrow {
   color: var(--text-primary);
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
 }
 
 .contacts-empty {
@@ -390,7 +399,8 @@ a {
 .site-footer {
   margin-top: auto;
   border-top: 1px solid var(--border);
-  padding-block: 28px;
+  padding-top: 26px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .footer-inner {
@@ -463,6 +473,15 @@ a {
 
   .contacts-grid {
     grid-template-columns: 1fr;
+  }
+
+  .social-section {
+    padding-bottom: 48px;
+  }
+
+  .site-footer {
+    padding-top: 24px;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
   }
 }
 
