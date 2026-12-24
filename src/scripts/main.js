@@ -303,36 +303,46 @@ function setupHeaderAutoHide() {
   const header = document.querySelector(".site-header");
   if (!header) return;
 
-  let lastY = window.scrollY || 0;
+  const mobileQuery = window.matchMedia("(max-width: 640px)");
+  const fadeDistance = 90;
   let ticking = false;
-  const threshold = 6;
 
-  const update = () => {
-    const currentY = Math.max(0, window.scrollY || 0);
-    const delta = currentY - lastY;
-
-    if (currentY <= 36) {
-      header.classList.remove("is-hidden");
-    } else if (delta > threshold) {
-      header.classList.add("is-hidden");
-    } else if (delta < -threshold) {
-      header.classList.remove("is-hidden");
-    }
-
-    lastY = currentY;
-    ticking = false;
+  const resetHeader = () => {
+    header.style.transform = "";
+    header.style.opacity = "";
+    header.style.pointerEvents = "";
   };
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    },
-    { passive: true }
-  );
+  const update = () => {
+    ticking = false;
+    if (!mobileQuery.matches) {
+      resetHeader();
+      return;
+    }
+
+    const scrollY = Math.max(0, window.scrollY || 0);
+    const progress = Math.min(1, scrollY / fadeDistance);
+    const offsetY = -(progress * 100);
+    const opacity = 1 - progress;
+
+    header.style.transform = `translate3d(0, ${offsetY.toFixed(2)}%, 0)`;
+    header.style.opacity = opacity.toFixed(3);
+    header.style.pointerEvents = progress >= 0.95 ? "none" : "";
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  if (typeof mobileQuery.addEventListener === "function") {
+    mobileQuery.addEventListener("change", onScroll);
+  }
+  update();
 }
 
 function setCurrentYear() {
